@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express')
 const path = require('path')
 const mongoose = require('mongoose')
@@ -10,12 +12,14 @@ const methodOverride = require('method-override')
 const passport = require('passport');
 const LocalStrategy = require('passport-local');
 const User = require('./models/userSchema');
-// const env = require('dotenv').config();
 
 
 //connecting to mongoose
-// const url = `mongodb+srv://azziz167:hpF6XorqXppVX2F4@cluster0.aevbadv.mongodb.net/?retryWrites=true&w=majority`;
-const url = `mongodb+srv://aminnurazziz1:e3ODC9MNLbfy8pQ4@cluster0.qeglxsk.mongodb.net/expense-tracker`;
+const url = process.env.MONGO_URL;
+if (!url) {
+    console.log('MONGO_URL belum di-set. Salin .env.example jadi .env lalu isi nilainya.');
+    process.exit(1);
+}
 
 
 mongoose.connect(url, {
@@ -39,8 +43,14 @@ app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, '/public')));
 
+const secret = process.env.SESSION_SECRET;
+if (!secret) {
+    console.log('SESSION_SECRET belum di-set. Salin .env.example jadi .env lalu isi nilainya.');
+    process.exit(1);
+}
+
 const sessionConfig = {
-    secret: 'thisshouldbeabettersecret',
+    secret,
     resave: false,
     saveUninitialized: true,
     cookie: {
@@ -85,7 +95,8 @@ app.use((err, req, res, next) => {
     res.status(statusCode).render('error', { err });
 })
 
-//listen to port 3005
-app.listen(3005, () => {
-    console.log('LISTENING ON PORT 3005')
+//listen to port dari environment, default 3005
+const port = process.env.PORT || 3005;
+app.listen(port, () => {
+    console.log(`LISTENING ON PORT ${port}`)
 })
